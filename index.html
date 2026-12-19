@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f9eaf2">
+<title>Fade — A softer place</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:#49394b;
+ background:linear-gradient(145deg,#fbe8f0,#eee8fa,#f9e9ed);
+ padding:25px 18px 110px;
+}
+.app{max-width:480px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:750;letter-spacing:-1.5px}
+.sub{color:#927e96;font-size:13px}
+.glass{
+ background:rgba(255,255,255,.48);
+ border:1px solid rgba(255,255,255,.75);
+ border-radius:25px;
+ box-shadow:0 12px 35px #9b77921a;
+ backdrop-filter:blur(22px);
+ -webkit-backdrop-filter:blur(22px);
+}
+h2{font-size:23px;letter-spacing:-.7px;margin:28px 0 14px}
+.hero{padding:19px;margin-top:25px}
+.hero p{color:#927e96;font-size:13px}
+.kitty{
+ width:100%;height:230px;object-fit:contain;
+ background:rgba(255,255,255,.3);
+ border-radius:19px;cursor:pointer;
+}
+.kitty:active{transform:scale(.98)}
+.catmsg{text-align:center;font-size:13px;color:#987e9b;margin-top:12px}
+.track{padding:15px;display:flex;align-items:center;gap:13px;margin:10px 0}
+.track .emoji{font-size:25px}
+.track div:nth-child(2){flex:1}
+.track strong{font-size:14px}
+.track small{display:block;color:#927e96;margin-top:4px}
+button{
+ border:0;border-radius:30px;padding:12px 18px;
+ background:rgba(255,255,255,.65);
+ color:#674c69;font-weight:650;font-size:13px;
+ cursor:pointer;
+}
+button:active{transform:scale(.96)}
+.primary{background:#d99abb;color:white}
+.player{padding:17px;margin-top:24px}
+.playerline{display:flex;justify-content:space-between;align-items:center}
+.nav{
+ position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
+ width:min(450px,calc(100% - 30px));
+ display:flex;justify-content:space-around;padding:12px 5px;
+ background:rgba(255,255,255,.7);
+ border:1px solid white;border-radius:25px;
+ backdrop-filter:blur(25px);
+ box-shadow:0 8px 35px #765b7b20;
+}
+.nav button{background:transparent;padding:10px 12px;color:#927e96}
+.nav button.active{background:#f5dfeb;color:#9c5e85}
+.hidden{display:none}
+#timer{font-size:13px;color:#927e96;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div>
+  <div class="logo">fade<span style="color:#d99abb">.</span></div>
+  <div class="sub">a softer place to land</div>
+ </div>
+ <button onclick="setTimer()">◷ Sleep</button>
+</header>
+
+<section id="home">
+ <div class="hero glass">
+  <div class="sub">A LITTLE COMFORT FOR YOU</div>
+  <h2>Take a breath.</h2>
+  <p>Slow down. You're right where you need to be.</p>
+  <img class="kitty" src="99.jpg" alt="Your kitty"
+   onclick="catLove()" onerror="this.alt='Upload 99.jpg to your repository to show your kitty';">
+  <div class="catmsg" id="catmsg">psst... tap the kitty ♡</div>
+ </div>
+
+ <h2>Made for your mood</h2>
+ <div class="track glass" onclick="play('Soft whispers')">
+  <div class="emoji">☁️</div>
+  <div><strong>Soft whispers</strong><small>Gentle comfort · 12 min</small></div>
+  <button>▶</button>
+ </div>
+ <div class="track glass" onclick="play('Rainy afternoon')">
+  <div class="emoji">🌧️</div>
+  <div><strong>Rainy afternoon</strong><small>Rain sounds · 20 min</small></div>
+  <button>▶</button>
+ </div>
+ <div class="track glass" onclick="play('Sleepy thoughts')">
+  <div class="emoji">🌙</div>
+  <div><strong>Sleepy thoughts</strong><small>Soft ambience · 30 min</small></div>
+  <button>▶</button>
+ </div>
+</section>
+
+<section id="explore" class="hidden">
+ <h2>Explore</h2>
+ <p class="sub">Find your little moment of peace.</p>
+ <div class="track glass" onclick="play('Ocean dreams')">🌊　 Ocean dreams　▶</div>
+ <div class="track glass" onclick="play('Quiet morning')">🌸　 Quiet morning　▶</div>
+</section>
+
+<section id="favorites" class="hidden">
+ <h2>Your favorites ♡</h2>
+ <div id="favlist" class="sub">Nothing saved yet. Tap ♡ on the player.</div>
+</section>
+
+<section id="library" class="hidden">
+ <h2>Your little library</h2>
+ <p class="sub">Your Fade space, just for you.</p>
+ <button onclick="newPlaylist()">＋ New playlist</button>
+ <div id="playlists"></div>
+ <p id="timer"></p>
+</section>
+
+<div class="player glass">
+ <div class="playerline">
+  <div><strong id="now">Nothing playing yet</strong><div class="sub">Your quiet moment</div></div>
+  <div>
+   <button onclick="toggleFav()">♡</button>
+   <button class="primary" onclick="togglePlay()" id="playbtn">▶</button>
+  </div>
+ </div>
+</div>
+</div>
+
+<nav class="nav">
+ <button class="active" onclick="tab('home',this)">⌂ Home</button>
+ <button onclick="tab('explore',this)">⌕ Explore</button>
+ <button onclick="tab('favorites',this)">♡ Saved</button>
+ <button onclick="tab('library',this)">▤ Library</button>
+</nav>
+
+<script>
+let current='',playing=false,favs=[],lists=[];
+function tab(id,btn){
+ document.querySelectorAll('.app section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+function catLove(){
+ const msgs=['you are loved, okay? ♡','sending tiny kitty kisses','stay a little. rest a little.','the kitty believes in you ♡'];
+ document.getElementById('catmsg').textContent=msgs[Math.floor(Math.random()*msgs.length)];
+}
+function play(name){
+ current=name;playing=true;
+ document.getElementById('now').textContent=name;
+ document.getElementById('playbtn').textContent='Ⅱ';
+}
+function togglePlay(){
+ if(!current){play('Soft whispers');return}
+ playing=!playing;
+ document.getElementById('playbtn').textContent=playing?'Ⅱ':'▶';
+}
+function toggleFav(){
+ if(!current)return alert('Choose a track first ♡');
+ if(!favs.includes(current))favs.push(current);
+ else favs=favs.filter(x=>x!==current);
+ document.getElementById('favlist').textContent=favs.join(' · ')||'Nothing saved yet.';
+}
+function newPlaylist(){
+ let name=prompt('Name your playlist ♡');
+ if(!name)return;
+ lists.push(name);
+ document.getElementById('playlists').innerHTML=lists.map(x=>'<div class="track glass">'+x+'</div>').join('');
+}
+function setTimer(){
+ let mins=prompt('Sleep timer in minutes?');
+ if(!mins||isNaN(mins)||mins<=0)return;
+ document.getElementById('timer').textContent='Sleep timer set for '+mins+' minutes ♡';
+}
+</script>
+</body>
+</html>
